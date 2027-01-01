@@ -5,12 +5,18 @@ cd "$(dirname "$0")" || exit
 job=$1
 shift
 mkdir -p logs
+
+# After a crash, macOS asks whether to reopen windows, and the next start of the app waits for an answer.
+defaults write com.companyname.repro ApplePersistenceIgnoreState -bool YES
+
 log="logs/$job.log"
 unexpected=0
 
 run() {
 	dotnet test "$@" > "$log" 2>&1
 	code=$?
+	# On a GitHub runner the SDK colors its output, and the codes would hide words from the checks.
+	LC_ALL=C sed $'s/\033\\[[0-9;]*m//g' "$log" > "$log.plain" && mv "$log.plain" "$log"
 	echo "dotnet test $* => exit code $code"
 	grep -aE '(\[PASSED\]|\[FAILED\]|Results:|Test run summary|^  (error|total|failed|succeeded):)' "$log" | sed -E 's/^.*(\[PASSED\]|\[FAILED\]|Results:)/\1/'
 }
