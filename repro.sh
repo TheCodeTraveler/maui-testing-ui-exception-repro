@@ -48,12 +48,14 @@ case $job in
 		run -p:ThrowOnNewThread=true "$@"
 		expect "the same exception on a new thread fails the run" exited_with 134
 		expect "the run says Failed" printed "Test run summary: Failed"
+		expect "the exception is printed" printed "This exception is not handled"
 		;;
 	fix)
 		patch -p1 < fix.patch || exit 1
 		run "$@"
 		expect "the exception on the UI thread fails the run" exited_with 134
 		expect "the run says Failed" printed "Test run summary: Failed"
+		expect "the exception is printed" printed "This exception is not handled"
 		patch -R -p1 < fix.patch
 		;;
 	*)
