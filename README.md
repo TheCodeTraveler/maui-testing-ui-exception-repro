@@ -35,3 +35,9 @@ Add this before `UIApplication.Main` in `Platforms/MacCatalyst/Program.cs`:
 ```csharp
 ObjCRuntime.Runtime.MarshalManagedException += (_, e) => e.ExceptionMode = ObjCRuntime.MarshalManagedExceptionMode.Abort;
 ```
+
+Or set this in `Repro.csproj`:
+
+```xml
+<MarshalManagedExceptionMode>abort</MarshalManagedExceptionMode>
+```
