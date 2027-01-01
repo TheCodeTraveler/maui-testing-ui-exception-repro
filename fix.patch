@@ -1,0 +1,12 @@
+--- a/Platforms/MacCatalyst/Program.cs
++++ b/Platforms/MacCatalyst/Program.cs
+@@ -6,6 +6,9 @@
+ {
+     public static void Main(string[] args)
+     {
++        // Without this, AppKit catches the exception and the app keeps running.
++        ObjCRuntime.Runtime.MarshalManagedException += (_, e) => e.ExceptionMode = ObjCRuntime.MarshalManagedExceptionMode.Abort;
++
+         UIApplication.Main(args, null, typeof(AppDelegate));
+     }
+ }

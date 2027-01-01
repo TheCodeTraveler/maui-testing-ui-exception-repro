@@ -1,0 +1,40 @@
+# Green only when the bug shows and the control is clean, so a fixed bug turns the "bug" job red.
+name: repro
+
+on:
+  push:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+env:
+  DOTNET_NOLOGO: true
+  DOTNET_CLI_TELEMETRY_OPTOUT: true
+
+jobs:
+  repro:
+    name: ${{ matrix.job }}
+    runs-on: xcode-27
+    timeout-minutes: 60
+    strategy:
+      fail-fast: false
+      matrix:
+        job: [ bug, control, fix ]
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        timeout-minutes: 5
+        with:
+          persist-credentials: false
+      - run: sudo xcode-select -s /Applications/Xcode_27.2.app
+        timeout-minutes: 1
+      - uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6.1.0
+        timeout-minutes: 10
+        with:
+          global-json-file: global.json
+      - name: Install the workload set named in global.json
+        timeout-minutes: 20
+        run: dotnet workload install maui-maccatalyst
+      - name: Run
+        timeout-minutes: 20
+        run: ./repro.sh ${{ matrix.job }}
