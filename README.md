@@ -3,7 +3,7 @@
 An unhandled exception on the UI thread doesn't end a `mauitest` app on Mac Catalyst, so `dotnet test` reports `Passed!` and returns 0.
 The same exception on a new thread fails the run.
 
-Issue: (link follows)
+Issue: https://github.com/dotnet/maui-labs/issues/1130
 
 ## Run it
 
